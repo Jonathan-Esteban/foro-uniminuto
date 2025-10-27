@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Préstamos - Biblioteca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin: 0.25rem;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            background: #3498db;
+            color: #08294f;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin: 0.25rem 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Préstamos</h1>
+            <p class="subtitle">Gestión Integral de Biblioteca</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <!-- Las estadísticas se cargarán dinámicamente -->
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab active" onclick="showTab('prestamo')">Registrar Préstamo</button>
+            <button class="tab" onclick="showTab('libro')">Registrar Libro</button>
+            <button class="tab" onclick="showTab('cliente')">Registrar Cliente</button>
+            <button class="tab" onclick="showTab('disponibles')">Libros Disponibles</button>
+            <button class="tab" onclick="showTab('historial')">Historial por Cliente</button>
+        </div>
+
+        <!-- Registrar Préstamo -->
+        <div id="prestamo" class="tab-content active">
+            <h2>Registrar Nuevo Préstamo</h2>
+            <form id="formPrestamo">
+                <div class="form-group">
+                    <label for="libroSelect">Libro:</label>
+                    <select id="libroSelect" required>
+                        <option value="">Seleccionar libro...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="clienteSelect">Cliente:</label>
+                    <select id="clienteSelect" required>
+                        <option value="">Seleccionar cliente...</option>
+                    </select>
+                </div>
+                <button type="submit">Registrar Préstamo</button>
+            </form>
+            <div id="messagePrestamo"></div>
+        </div>
+
+        <!-- Registrar Libro -->
+        <div id="libro" class="tab-content">
+            <h2>Registrar Nuevo Libro</h2>
+            <form id="formLibro">
+                <div class="form-group">
+                    <label for="tituloLibro">Título:</label>
+                    <input type="text" id="tituloLibro" required>
+                </div>
+                <div class="form-group">
+                    <label for="autorLibro">Autor:</label>
+                    <input type="text" id="autorLibro" required>
+                </div>
+                <button type="submit">Registrar Libro</button>
+            </form>
+            <div id="messageLibro"></div>
+        </div>
+
+        <!-- Registrar Cliente -->
+        <div id="cliente" class="tab-content">
+            <h2>Registrar Nuevo Cliente</h2>
+            <form id="formCliente">
+                <div class="form-group">
+                    <label for="nombreCliente">Nombre:</label>
+                    <input type="text" id="nombreCliente" required>
+                </div>
+                <div class="form-group">
+                    <label for="correoCliente">Correo:</label>
+                    <input type="email" id="correoCliente" required>
+                </div>
+                <button type="submit">Registrar Cliente</button>
+            </form>
+            <div id="messageCliente"></div>
+        </div>
+
+        <!-- Libros Disponibles -->
+        <div id="disponibles" class="tab-content">
+            <h2>Libros Disponibles para Préstamo</h2>
+            <button onclick="cargarLibrosDisponibles()">Actualizar Lista</button>
+            <div id="listaDisponibles" class="loading">
+                Cargando libros disponibles...
+            </div>
+        </div>
+
+        <!-- Historial por Cliente -->
+        <div id="historial" class="tab-content">
+            <h2>Historial de Préstamos por Cliente</h2>
+            <div class="form-group">
+                <label for="clienteHistorialSelect">Seleccionar Cliente:</label>
+                <select id="clienteHistorialSelect" onchange="cargarHistorialCliente()">
+                    <option value="">Seleccionar cliente...</option>
+                </select>
+            </div>
+            <div id="historialCliente" class="loading">
+                Seleccione un cliente para ver su historial...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let librosDisponibles = [];
+        let clientes = [];
+
+        // Funciones para cambiar pestañas
+        function showTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Actualizar tabs activos
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Cargar datos específicos si es necesario
+            if (tabName === 'disponibles') {
+                cargarLibrosDisponibles();
+            } else if (tabName === 'historial') {
+                cargarClientesParaHistorial();
+            }
+        }
+
+        // Funciones para mostrar mensajes
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        // Cargar datos iniciales
+        async function cargarDatosIniciales() {
+            try {
+                // Cargar libros disponibles
+                const responseLibros = await fetch('/api/libros/disponibles');
+                librosDisponibles = await responseLibros.json();
+                
+                // Cargar clientes
+                const responseClientes = await fetch('/api/clientes');
+                clientes = await responseClientes.json();
+                
+                // Actualizar selects
+                actualizarSelects();
+                cargarEstadisticas();
+            } catch (error) {
+                console.error('Error cargando datos iniciales:', error);
+            }
+        }
+
+        function actualizarSelects() {
+            // Actualizar select de libros para préstamos
+            const libroSelect = document.getElementById('libroSelect');
+            libroSelect.innerHTML = '<option value="">Seleccionar libro...</option>';
+            librosDisponibles.forEach(libro => {
+                const option = document.createElement('option');
+                option.value = libro.id;
+                option.textContent = `${libro.titulo} - ${libro.autor}`;
+                libroSelect.appendChild(option);
+            });
+
+            // Actualizar select de clientes para préstamos
+            const clienteSelect = document.getElementById('clienteSelect');
+            clienteSelect.innerHTML = '<option value="">Seleccionar cliente...</option>';
+            clientes.forEach(cliente => {
+                const option = document.createElement('option');
+                option.value = cliente.id;
+                option.textContent = `${cliente.nombre} (${cliente.correo})`;
+                clienteSelect.appendChild(option);
+            });
+        }
+
+        function cargarClientesParaHistorial() {
+            const select = document.getElementById('clienteHistorialSelect');
+            select.innerHTML = '<option value="">Seleccionar cliente...</option>';
+            clientes.forEach(cliente => {
+                const option = document.createElement('option');
+                option.value = cliente.id;
+                option.textContent = `${cliente.nombre} (${cliente.correo})`;
+                select.appendChild(option);
+            });
+        }
+
+        async function cargarEstadisticas() {
+            const statsElement = document.getElementById('stats');
+            const totalLibros = librosDisponibles.length;
+            const totalClientes = clientes.length;
+            const librosPrestados = 0; // Esto debería calcularse desde el backend
+
+            statsElement.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalLibros}</div>
+                    <div class="stat-label">Libros Disponibles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalClientes}</div>
+                    <div class="stat-label">Clientes Registrados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${librosPrestados}</div>
+                    <div class="stat-label">Libros Prestados</div>
+                </div>
+            `;
+        }
+
+        // Registrar préstamo
+        document.getElementById('formPrestamo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const libroId = document.getElementById('libroSelect').value;
+            const clienteId = document.getElementById('clienteSelect').value;
+
+            try {
+                const response = await fetch('/api/prestamos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        id_libro: parseInt(libroId),
+                        id_cliente: parseInt(clienteId)
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('messagePrestamo', '✅ Préstamo registrado exitosamente', 'success');
+                    document.getElementById('formPrestamo').reset();
+                    cargarDatosIniciales(); // Recargar datos
+                } else {
+                    showMessage('messagePrestamo', `❌ Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('messagePrestamo', '❌ Error al registrar el préstamo', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Registrar libro
+        document.getElementById('formLibro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const titulo = document.getElementById('tituloLibro').value;
+            const autor = document.getElementById('autorLibro').value;
+
+            try {
+                const response = await fetch('/api/libros', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ titulo, autor })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('messageLibro', '✅ Libro registrado exitosamente', 'success');
+                    document.getElementById('formLibro').reset();
+                    cargarDatosIniciales(); // Recargar datos
+                } else {
+                    showMessage('messageLibro', `❌ Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('messageLibro', '❌ Error al registrar el libro', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Registrar cliente
+        document.getElementById('formCliente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombreCliente').value;
+            const correo = document.getElementById('correoCliente').value;
+
+            try {
+                const response = await fetch('/api/clientes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nombre, correo })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('messageCliente', '✅ Cliente registrado exitosamente', 'success');
+                    document.getElementById('formCliente').reset();
+                    cargarDatosIniciales(); // Recargar datos
+                } else {
+                    showMessage('messageCliente', `❌ Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('messageCliente', '❌ Error al registrar el cliente', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Cargar libros disponibles
+        async function cargarLibrosDisponibles() {
+            const listaElement = document.getElementById('listaDisponibles');
+            listaElement.innerHTML = '<div class="loading">Cargando libros disponibles...</div>';
+
+            try {
+                const response = await fetch('/api/libros/disponibles');
+                const libros = await response.json();
+
+                if (libros.length === 0) {
+                    listaElement.innerHTML = '<p>No hay libros disponibles en este momento.</p>';
+                    return;
+                }
+
+                let html = '<table>';
+                html += '<tr><th>ID</th><th>Título</th><th>Autor</th><th>Estado</th></tr>';
+                libros.forEach(libro => {
+                    html += `
+                        <tr>
+                            <td>${libro.id}</td>
+                            <td>${libro.titulo}</td>
+                            <td>${libro.autor}</td>
+                            <td>${libro.estado}</td>
+                        </tr>
+                    `;
+                });
+                html += '</table>';
+
+                listaElement.innerHTML = html;
+            } catch (error) {
+                listaElement.innerHTML = '<p>Error al cargar los libros disponibles.</p>';
+                console.error('Error:', error);
+            }
+        }
+
+        // Cargar historial por cliente
+        async function cargarHistorialCliente() {
+            const clienteId = document.getElementById('clienteHistorialSelect').value;
+            const historialElement = document.getElementById('historialCliente');
+
+            if (!clienteId) {
+                historialElement.innerHTML = '<p>Seleccione un cliente para ver su historial...</p>';
+                return;
+            }
+
+            historialElement.innerHTML = '<div class="loading">Cargando historial...</div>';
+
+            try {
+                const response = await fetch(`/api/prestamos/cliente/${clienteId}`);
+                const prestamos = await response.json();
+
+                if (prestamos.length === 0) {
+                    historialElement.innerHTML = '<p>Este cliente no tiene préstamos registrados.</p>';
+                    return;
+                }
+
+                let html = '<table>';
+                html += '<tr><th>Libro</th><th>Fecha Préstamo</th><th>Fecha Devolución</th><th>Estado</th></tr>';
+                prestamos.forEach(prestamo => {
+                    const estado = prestamo.fecha_devolucion ? 'Devuelto' : 'Prestado';
+                    const fechaDevolucion = prestamo.fecha_devolucion || 'Pendiente';
+                    html += `
+                        <tr>
+                            <td>${prestamo.titulo_libro}</td>
+                            <td>${prestamo.fecha_prestamo}</td>
+                            <td>${fechaDevolucion}</td>
+                            <td>${estado}</td>
+                        </tr>
+                    `;
+                });
+                html += '</table>';
+
+                historialElement.innerHTML = html;
+            } catch (error) {
+                historialElement.innerHTML = '<p>Error al cargar el historial del cliente.</p>';
+                console.error('Error:', error);
+            }
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarDatosIniciales();
+        });
+    </script>
+</body>
+</html>
